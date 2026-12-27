@@ -80,9 +80,13 @@ void main() {
           ),
         );
 
-        final label = t(HomeContent.fajrCompetitionCta, locale);
-        final finder = find.text(label);
+        final title = t(CompetitionContent.title, locale);
+        final subtitle = t(CompetitionContent.subtitle, locale);
+        final badge = t(CompetitionContent.badge, locale);
+        final finder = find.text(title);
         expect(finder, findsOneWidget);
+        expect(find.text(subtitle), findsOneWidget);
+        expect(find.text(badge), findsOneWidget);
 
         await tester.tap(finder);
         await tester.pump();
@@ -91,7 +95,7 @@ void main() {
     }
 
     testWidgets('SiteAppBar desktop renders and triggers button', (tester) async {
-      tester.view.physicalSize = const Size(1600, 800);
+      tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
@@ -110,7 +114,36 @@ void main() {
         ),
       );
 
-      final label = t(NavContent.fajrCompetition, 'en');
+      final label = t(NavContent.fajrCompetitionShort, 'en');
+      final finder = find.text(label);
+      expect(finder, findsOneWidget);
+
+      await tester.tap(finder);
+      await tester.pump();
+      expect(tapped, isTrue);
+    });
+
+    testWidgets('SiteAppBar mobile bar always renders Fajr 40 button', (tester) async {
+      tester.view.physicalSize = const Size(430, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      var tapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            appBar: SiteAppBar(
+              locale: 'en',
+              keys: _makeNavKeys(),
+              onNavigate: (_) {},
+              onLocaleChanged: (_) {},
+              onCompetitionTap: () => tapped = true,
+            ),
+          ),
+        ),
+      );
+
+      final label = t(NavContent.fajrCompetitionShort, 'en');
       final finder = find.text(label);
       expect(finder, findsOneWidget);
 
@@ -120,7 +153,7 @@ void main() {
     });
 
     testWidgets('SiteAppBar mobile menu renders and triggers button', (tester) async {
-      tester.view.physicalSize = const Size(400, 800);
+      tester.view.physicalSize = const Size(430, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
@@ -142,9 +175,11 @@ void main() {
       await tester.tap(find.byTooltip('Menu'));
       await tester.pumpAndSettle();
 
-      final label = t(NavContent.fajrCompetition, 'en');
-      final finder = find.text(label);
+      final title = t(CompetitionContent.title, 'en');
+      final subtitle = t(CompetitionContent.subtitle, 'en');
+      final finder = find.text(title);
       expect(finder, findsOneWidget);
+      expect(find.text(subtitle), findsOneWidget);
 
       await tester.tap(finder);
       await tester.pumpAndSettle();

@@ -30,7 +30,8 @@ class ContentConfig {
   static const brandLogo = 'assets/images/logo-tr.png';
   static const donateUrl = 'https://pay.sumit.co.il/frrouf/i66g0c/c/payment/';
   static const studentPayUrl = 'https://pay.sumit.co.il/frrouf/i66g6b/c/payment/';
-  static const fajrCompetitionUrl = 'https://fajr.daralfajr.org/';
+  static const fajrCompetitionUrl = 'https://fajr.daralfajr.org';
+  static const fajrCompetitionIcon = 'assets/images/dar_al_fajr_icon.png';
 
   // Bottom row (YouTube, phone, WhatsApp, email)
   static const contactPhone = 'tel:+972512875576';
@@ -359,9 +360,35 @@ class NavContent {
   static const photos = {'en': 'Photos', 'ar': 'صور', 'he': 'תמונות'};
   static const contact = {'en': 'Contact', 'ar': 'تواصل', 'he': 'יצירת קשר'};
   static const fajrCompetition = {
-    'en': 'Fajr Competition',
-    'ar': 'مسابقة الفجر',
-    'he': 'תחרות הפג׳ר',
+    'en': 'Men of Dar Al-Fajr',
+    'ar': 'رجال دار الفجر',
+    'he': "אנשי דאר אל-פג'ר",
+  };
+  static const fajrCompetitionShort = {
+    'en': 'Fajr 40',
+    'ar': 'رجال الفجر',
+    'he': "פג'ר 40",
+  };
+}
+
+/// ===== Men of Dar Al-Fajr 40-Day Competition =====
+class CompetitionContent {
+  static const title = {
+    'en': 'Men of Dar Al-Fajr',
+    'ar': 'رجال دار الفجر',
+    'he': "אנשי דאר אל-פג'ר",
+  };
+
+  static const subtitle = {
+    'en': '40-Day Fajr Prayer Competition',
+    'ar': 'مسابقة صلاة الفجر — 40 يوماً',
+    'he': "תחרות תפילת הפג'ר — 40 יום",
+  };
+
+  static const badge = {
+    'en': '40 Days',
+    'ar': '40 يوم',
+    'he': '40 יום',
   };
 }
 

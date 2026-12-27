@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../i18n/locale_scope.dart';
 import '../theme/brand.dart';
 import '../content/site_content.dart';
+import '../widgets/dar_al_fajr_button.dart';
 
 class HomeSection extends StatelessWidget {
   final AppLocale locale;
@@ -254,28 +255,6 @@ class HomeSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (onCompetitionTap != null)
-                    FilledButton.icon(
-                      onPressed: onCompetitionTap,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Brand.green,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isMobile ? 20 : 26,
-                          vertical: isMobile ? 14 : 18,
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        elevation: 2,
-                      ),
-                      icon: const Icon(Icons.wb_twilight_rounded, color: Brand.green, size: 20),
-                      label: Text(
-                        t(HomeContent.fajrCompetitionCta, locale),
-                        style: tt.titleMedium?.copyWith(
-                          color: Brand.green,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
                   if (onAboutTap != null)
                     OutlinedButton.icon(
                       onPressed: onAboutTap,
@@ -304,7 +283,17 @@ class HomeSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 20),
+        if (onCompetitionTap != null) ...[
+          const SizedBox(height: 16),
+          DarAlFajrButton(
+            title: t(CompetitionContent.title, locale),
+            subtitle: t(CompetitionContent.subtitle, locale),
+            badge: t(CompetitionContent.badge, locale),
+            onTap: onCompetitionTap,
+          ),
+          const SizedBox(height: 16),
+        ] else
+          const SizedBox(height: 20),
 
         // 4-Column Intrinsic-Height Stat Cards (Flex + IntrinsicHeight — no rigid GridView)
         _ResponsiveStatsBar(entries: statEntries, isMobile: isMobile),

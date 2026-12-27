@@ -134,7 +134,7 @@ class _LandingPageState extends State<LandingPage> {
   }
 
   void _openFajrCompetition() {
-    openSameTabUrl(
+    openExternalUrl(
       context,
       LocaleScope.of(context).value,
       ContentConfig.fajrCompetitionUrl,

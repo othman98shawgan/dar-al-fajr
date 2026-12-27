@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../content/site_logo.dart';
 import '../theme/brand.dart';
 import '../content/site_content.dart';
+import 'dar_al_fajr_button.dart';
 
 enum SiteSectionId { home, about, donate, photos, contact }
 
@@ -50,6 +51,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     final isMobile = w < 900;
+    final double actionHeight = isMobile ? 36.0 : 40.0;
 
     final tt = Theme.of(context).textTheme;
 
@@ -61,6 +63,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
     final donateTextStyle = (tt.labelLarge ?? tt.titleSmall ?? const TextStyle()).copyWith(
       fontWeight: FontWeight.w800,
       color: Brand.green,
+      fontSize: isMobile ? 12.0 : null,
     );
 
     final home = t(NavContent.home, locale);
@@ -68,14 +71,14 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
     final donate = t(NavContent.donate, locale);
     final photos = t(NavContent.photos, locale);
     final contact = t(NavContent.contact, locale);
-    final competition = t(NavContent.fajrCompetition, locale);
+    final competitionShort = t(NavContent.fajrCompetitionShort, locale);
 
     return AppBar(
       elevation: 0,
       toolbarHeight: isMobile ? 64 : 76,
       backgroundColor: Brand.nav,
       surfaceTintColor: Colors.transparent,
-      titleSpacing: isMobile ? 12 : 24,
+      titleSpacing: isMobile ? 8 : 24,
       title: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: () => onNavigate(keys.home),
@@ -84,7 +87,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SiteLogo(size: isMobile ? 36 : 44),
+              SiteLogo(size: isMobile ? 32 : 44),
               if (!isMobile) ...[
                 const SizedBox(width: 10),
                 Flexible(
@@ -102,21 +105,50 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: isMobile
           ? [
-              _LocaleButton(
-                current: locale,
-                onChanged: onLocaleChanged,
-                isMobile: true,
+              Center(
+                child: _LocaleButton(
+                  current: locale,
+                  onChanged: onLocaleChanged,
+                  isMobile: true,
+                  height: actionHeight,
+                ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              if (onCompetitionTap != null) ...[
+                const SizedBox(width: 4),
+                Center(
+                  child: _CompactCompetitionPill(
+                    label: competitionShort,
+                    onTap: onCompetitionTap!,
+                    height: actionHeight,
+                    compact: true,
+                  ),
+                ),
+              ],
+              const SizedBox(width: 4),
+              Center(
                 child: FilledButton.icon(
                   onPressed: () => onNavigate(keys.donate),
-                  icon: const Icon(Icons.volunteer_activism, size: 16, color: Brand.green),
+                  style: FilledButton.styleFrom(
+                    fixedSize: Size.fromHeight(actionHeight),
+                    minimumSize: Size(0, actionHeight),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.volunteer_activism,
+                    size: 15,
+                    color: Brand.green,
+                  ),
                   label: Text(donate, style: donateTextStyle),
                 ),
               ),
               IconButton(
                 tooltip: 'Menu',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 icon: const Icon(Icons.menu, color: Brand.green),
                 onPressed: () => _openMenu(
                   context,
@@ -152,10 +184,8 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
                       key: keys.contact,
                     ),
                   ],
-                  competitionLabel: competition,
                 ),
               ),
-              const SizedBox(width: 4),
             ]
           : [
               _DesktopNavLink(
@@ -183,44 +213,46 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
                 isActive: activeSection == SiteSectionId.contact,
                 onTap: () => onNavigate(keys.contact),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               if (onCompetitionTap != null) ...[
-                OutlinedButton.icon(
-                  onPressed: onCompetitionTap,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Brand.green,
-                    side: const BorderSide(color: Brand.green),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: const Icon(
-                    Icons.wb_twilight_rounded,
-                    size: 17,
-                    color: Brand.green,
-                  ),
-                  label: Text(
-                    competition,
-                    style: (tt.labelLarge ?? tt.titleSmall ?? const TextStyle())
-                        .copyWith(
-                      color: Brand.green,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Center(
+                  child: _CompactCompetitionPill(
+                    label: competitionShort,
+                    onTap: onCompetitionTap!,
+                    height: actionHeight,
+                    compact: false,
                   ),
                 ),
                 const SizedBox(width: 8),
               ],
-              FilledButton.icon(
-                onPressed: () => onNavigate(keys.donate),
-                icon: const Icon(Icons.favorite_rounded, size: 18, color: Brand.green),
-                label: Text(donate, style: donateTextStyle),
+              Center(
+                child: FilledButton.icon(
+                  onPressed: () => onNavigate(keys.donate),
+                  style: FilledButton.styleFrom(
+                    fixedSize: Size.fromHeight(actionHeight),
+                    minimumSize: Size(0, actionHeight),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.favorite_rounded,
+                    size: 18,
+                    color: Brand.green,
+                  ),
+                  label: Text(donate, style: donateTextStyle),
+                ),
               ),
               const SizedBox(width: 8),
-              _LocaleButton(
-                current: locale,
-                onChanged: onLocaleChanged,
-                isMobile: false,
+              Center(
+                child: _LocaleButton(
+                  current: locale,
+                  onChanged: onLocaleChanged,
+                  isMobile: false,
+                  height: actionHeight,
+                ),
               ),
               const SizedBox(width: 20),
             ],
@@ -229,9 +261,8 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   void _openMenu(
     BuildContext context,
-    List<_NavItem> items, {
-    required String competitionLabel,
-  }) {
+    List<_NavItem> items,
+  ) {
     final hasCompetition = onCompetitionTap != null;
     showModalBottomSheet(
       context: context,
@@ -249,31 +280,17 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
           itemCount: items.length + (hasCompetition ? 1 : 0),
           itemBuilder: (_, i) {
             if (hasCompetition && i == items.length) {
-              return ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              return Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: DarAlFajrButton(
+                  title: t(CompetitionContent.title, locale),
+                  subtitle: t(CompetitionContent.subtitle, locale),
+                  badge: t(CompetitionContent.badge, locale),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    onCompetitionTap!();
+                  },
                 ),
-                tileColor: Brand.altBg,
-                leading: const Icon(
-                  Icons.wb_twilight_rounded,
-                  color: Brand.green,
-                ),
-                title: Text(
-                  competitionLabel,
-                  style: const TextStyle(
-                    color: Brand.green,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                trailing: const Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Brand.green,
-                  size: 18,
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  onCompetitionTap!();
-                },
               );
             }
             final it = items[i];
@@ -336,7 +353,7 @@ class _DesktopNavLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -354,6 +371,110 @@ class _DesktopNavLink extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactCompetitionPill extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+  final double height;
+  final bool compact;
+
+  const _CompactCompetitionPill({
+    required this.label,
+    required this.onTap,
+    required this.height,
+    this.compact = false,
+  });
+
+  @override
+  State<_CompactCompetitionPill> createState() =>
+      _CompactCompetitionPillState();
+}
+
+class _CompactCompetitionPillState extends State<_CompactCompetitionPill> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final iconSize = widget.compact ? 16.0 : 22.0;
+    final hPad = widget.compact ? 6.0 : 10.0;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: widget.height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF081322),
+              Color(0xFF0F2036),
+              Color(0xFF143352),
+            ],
+          ),
+          border: Border.all(
+            color: const Color(0xFFFBBF24).withValues(
+              alpha: _hovered ? 0.75 : 0.45,
+            ),
+            width: 1.2,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: widget.onTap,
+            borderRadius: BorderRadius.circular(12),
+            splashColor: const Color(0xFFF59E0B).withValues(alpha: 0.20),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: hPad),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: iconSize,
+                    height: iconSize,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(widget.compact ? 5 : 6),
+                      border: Border.all(
+                        color: const Color(0xFFFBBF24).withValues(alpha: 0.40),
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      ContentConfig.fajrCompetitionIcon,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.nights_stay_rounded,
+                        size: widget.compact ? 12 : 14,
+                        color: const Color(0xFFFCD34D),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: widget.compact ? 4 : 7),
+                  Text(
+                    widget.label,
+                    style: (tt.labelLarge ?? tt.titleSmall ?? const TextStyle())
+                        .copyWith(
+                      color: const Color(0xFFF8FAFC),
+                      fontWeight: FontWeight.w700,
+                      fontSize: widget.compact ? 12.0 : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -379,10 +500,12 @@ class _LocaleButton extends StatelessWidget {
   final AppLocale current;
   final void Function(AppLocale) onChanged;
   final bool isMobile;
+  final double height;
   const _LocaleButton({
     required this.current,
     required this.onChanged,
     required this.isMobile,
+    required this.height,
   });
 
   @override
@@ -398,28 +521,6 @@ class _LocaleButton extends StatelessWidget {
     return PopupMenuButton<String>(
       tooltip: 'Language',
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      icon: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Brand.altBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Brand.outline),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.language, color: Brand.green, size: 18),
-            const SizedBox(width: 6),
-            Text(
-              currentShort,
-              style: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
-                color: Brand.green,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
       onSelected: (code) => onChanged(code),
       itemBuilder: (ctx) => [
         for (final l in langs)
@@ -443,6 +544,30 @@ class _LocaleButton extends StatelessWidget {
             ),
           ),
       ],
+      child: Container(
+        height: height,
+        padding: EdgeInsets.symmetric(horizontal: isMobile ? 6 : 10),
+        decoration: BoxDecoration(
+          color: Brand.altBg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Brand.outline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.language, color: Brand.green, size: isMobile ? 15 : 18),
+            SizedBox(width: isMobile ? 3 : 6),
+            Text(
+              currentShort,
+              style: (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+                color: Brand.green,
+                fontWeight: FontWeight.w800,
+                fontSize: isMobile ? 12.0 : null,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

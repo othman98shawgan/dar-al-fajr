@@ -5,9 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../content/site_content.dart';
 import '../i18n/locale_scope.dart' show AppLocale;
 
-/// Opens [rawUrl] in the same browser tab on web (`_self`), or via the
-/// platform default handler on native targets.
-Future<void> openSameTabUrl(
+/// Opens [rawUrl] in a new browser tab on web (`_blank`), or via the
+/// external browser/application on native targets.
+Future<void> openExternalUrl(
   BuildContext context,
   AppLocale locale,
   String rawUrl,
@@ -19,8 +19,8 @@ Future<void> openSameTabUrl(
     try {
       ok = await launchUrl(
         uri,
-        mode: LaunchMode.platformDefault,
-        webOnlyWindowName: '_self',
+        mode: LaunchMode.externalApplication,
+        webOnlyWindowName: '_blank',
       );
     } catch (_) {
       ok = false;
