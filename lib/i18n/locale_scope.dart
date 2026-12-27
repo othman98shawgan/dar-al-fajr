@@ -2,8 +2,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// Use modern web bindings instead of dart:html
-import 'package:web/web.dart' as web;
+import '../utils/web_history_stub.dart'
+    if (dart.library.js_interop) '../utils/web_history_web.dart';
 
 /// AppLocale is just a short code.
 typedef AppLocale = String; // 'en' | 'ar' | 'he'
@@ -33,7 +33,7 @@ String? _pathLocaleWeb() {
 void _rewriteUrlWithLocaleWeb(AppLocale locale) {
   if (!kIsWeb) return;
   final current = Uri.base;
-  final segs = List<String>.from(current.pathSegments);
+  final segs = current.pathSegments.where((s) => s.isNotEmpty).toList();
 
   if (segs.isEmpty) {
     // No path -> add locale
@@ -42,7 +42,7 @@ void _rewriteUrlWithLocaleWeb(AppLocale locale) {
       queryParameters: current.queryParameters.isEmpty ? null : current.queryParameters,
       fragment: current.fragment.isEmpty ? null : current.fragment,
     );
-    web.window.history.replaceState(null, '', newUri.toString());
+    replaceHistoryPath(newUri.toString());
     return;
   }
 
@@ -61,7 +61,7 @@ void _rewriteUrlWithLocaleWeb(AppLocale locale) {
     queryParameters: current.queryParameters.isEmpty ? null : current.queryParameters,
     fragment: current.fragment.isEmpty ? null : current.fragment,
   );
-  web.window.history.replaceState(null, '', newUri.toString());
+  replaceHistoryPath(newUri.toString());
 }
 
 /// Controls and persists the current locale.

@@ -1,0 +1,1 @@
+void replaceHistoryPath(String path) {}
