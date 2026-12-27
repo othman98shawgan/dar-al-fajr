@@ -5,13 +5,17 @@ import '../sections/about_section.dart';
 import '../sections/donation_section.dart';
 import '../sections/photos_section.dart';
 import '../sections/contact_section.dart';
+import '../content/site_content.dart';
 import '../i18n/locale_scope.dart';
 import '../theme/brand.dart';
+import '../utils/external_nav.dart';
+import '../utils/site_routing.dart';
 import '../widgets/site_app_bar.dart';
 import '../widgets/site_footer.dart';
 
 class LandingPage extends StatefulWidget {
-  const LandingPage({super.key});
+  final SiteSectionId? initialSection;
+  const LandingPage({super.key, this.initialSection});
   @override
   State<LandingPage> createState() => _LandingPageState();
 }
@@ -37,10 +41,16 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialSection != null) {
+      _activeSection = widget.initialSection!;
+    }
     scrollCtrl.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       precacheImage(const AssetImage('assets/images/logo-tr.png'), context);
       precacheImage(const AssetImage('assets/images/image-00.jpg'), context);
+      if (widget.initialSection != null) {
+        _jumpToSection(widget.initialSection!);
+      }
     });
   }
 
@@ -90,7 +100,28 @@ class _LandingPageState extends State<LandingPage> {
     }
   }
 
+  SiteSectionId _sectionForKey(GlobalKey key) {
+    if (key == aboutKey) return SiteSectionId.about;
+    if (key == donateKey) return SiteSectionId.donate;
+    if (key == photosKey) return SiteSectionId.photos;
+    if (key == contactKey) return SiteSectionId.contact;
+    return SiteSectionId.home;
+  }
+
+  Future<void> _jumpToSection(SiteSectionId section) async {
+    final ctx = _navKeys.keyFor(section).currentContext;
+    if (ctx != null) {
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: Duration.zero,
+        alignment: 0.02,
+      );
+    }
+  }
+
   Future<void> _scrollTo(GlobalKey key) async {
+    final section = _sectionForKey(key);
+    syncSectionPathWeb(LocaleScope.of(context).value, section);
     final ctx = key.currentContext;
     if (ctx != null) {
       await Scrollable.ensureVisible(
@@ -100,6 +131,14 @@ class _LandingPageState extends State<LandingPage> {
         alignment: 0.02,
       );
     }
+  }
+
+  void _openFajrCompetition() {
+    openSameTabUrl(
+      context,
+      LocaleScope.of(context).value,
+      ContentConfig.fajrCompetitionUrl,
+    );
   }
 
   void _setLocale(AppLocale l) => LocaleScope.of(context).value = l;
@@ -121,6 +160,7 @@ class _LandingPageState extends State<LandingPage> {
           activeSection: _activeSection,
           onNavigate: _scrollTo,
           onLocaleChanged: _setLocale,
+          onCompetitionTap: _openFajrCompetition,
         ),
         body: SingleChildScrollView(
           controller: scrollCtrl,
@@ -135,6 +175,7 @@ class _LandingPageState extends State<LandingPage> {
                   locale: l,
                   onDonateTap: () => _scrollTo(donateKey),
                   onAboutTap: () => _scrollTo(aboutKey),
+                  onCompetitionTap: _openFajrCompetition,
                 ),
               ),
 
@@ -173,6 +214,7 @@ class _LandingPageState extends State<LandingPage> {
                 locale: l,
                 keys: keys,
                 onNavigate: _scrollTo,
+                onCompetitionTap: _openFajrCompetition,
               ),
             ],
           ),

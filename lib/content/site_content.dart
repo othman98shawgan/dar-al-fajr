@@ -30,6 +30,7 @@ class ContentConfig {
   static const brandLogo = 'assets/images/logo-tr.png';
   static const donateUrl = 'https://pay.sumit.co.il/frrouf/i66g0c/c/payment/';
   static const studentPayUrl = 'https://pay.sumit.co.il/frrouf/i66g6b/c/payment/';
+  static const fajrCompetitionUrl = 'https://fajr.daralfajr.org/';
 
   // Bottom row (YouTube, phone, WhatsApp, email)
   static const contactPhone = 'tel:+972512875576';
@@ -57,6 +58,12 @@ class HomeContent {
     'en': 'Our Mission',
     'ar': 'رسالتنا',
     'he': 'החזון שלנו',
+  };
+
+  static const fajrCompetitionCta = {
+    'en': 'Fajr Prayer Competition',
+    'ar': 'مسابقة صلاة الفجر',
+    'he': 'תחרות תפילת הפג׳ר',
   };
 
   static Map<String, String> statsLabels(AppLocale l) => {
@@ -351,6 +358,11 @@ class NavContent {
   static const donate = {'en': 'Donate', 'ar': 'تبرّع', 'he': 'תרומה'};
   static const photos = {'en': 'Photos', 'ar': 'صور', 'he': 'תמונות'};
   static const contact = {'en': 'Contact', 'ar': 'تواصل', 'he': 'יצירת קשר'};
+  static const fajrCompetition = {
+    'en': 'Fajr Competition',
+    'ar': 'مسابقة الفجر',
+    'he': 'תחרות הפג׳ר',
+  };
 }
 
 /// ===== Footer labels =====

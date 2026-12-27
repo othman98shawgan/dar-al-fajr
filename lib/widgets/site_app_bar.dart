@@ -31,6 +31,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
   final SiteSectionId activeSection;
   final void Function(GlobalKey key) onNavigate;
   final void Function(AppLocale locale) onLocaleChanged;
+  final VoidCallback? onCompetitionTap;
 
   const SiteAppBar({
     super.key,
@@ -39,6 +40,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.activeSection = SiteSectionId.home,
     required this.onNavigate,
     required this.onLocaleChanged,
+    this.onCompetitionTap,
   });
 
   @override
@@ -66,6 +68,7 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
     final donate = t(NavContent.donate, locale);
     final photos = t(NavContent.photos, locale);
     final contact = t(NavContent.contact, locale);
+    final competition = t(NavContent.fajrCompetition, locale);
 
     return AppBar(
       elevation: 0,
@@ -84,9 +87,13 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
               SiteLogo(size: isMobile ? 36 : 44),
               if (!isMobile) ...[
                 const SizedBox(width: 10),
-                Text(
-                  ContentConfig.brandNameLocalized[locale] ?? ContentConfig.brandName,
-                  style: brandTitleStyle,
+                Flexible(
+                  child: Text(
+                    ContentConfig.brandNameLocalized[locale] ?? ContentConfig.brandName,
+                    style: brandTitleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ],
@@ -111,38 +118,42 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
               IconButton(
                 tooltip: 'Menu',
                 icon: const Icon(Icons.menu, color: Brand.green),
-                onPressed: () => _openMenu(context, [
-                  _NavItem(
-                    id: SiteSectionId.home,
-                    icon: Icons.home_outlined,
-                    label: home,
-                    key: keys.home,
-                  ),
-                  _NavItem(
-                    id: SiteSectionId.about,
-                    icon: Icons.info_outline,
-                    label: about,
-                    key: keys.about,
-                  ),
-                  _NavItem(
-                    id: SiteSectionId.donate,
-                    icon: Icons.volunteer_activism_outlined,
-                    label: donate,
-                    key: keys.donate,
-                  ),
-                  _NavItem(
-                    id: SiteSectionId.photos,
-                    icon: Icons.photo_library_outlined,
-                    label: photos,
-                    key: keys.photos,
-                  ),
-                  _NavItem(
-                    id: SiteSectionId.contact,
-                    icon: Icons.contact_mail_outlined,
-                    label: contact,
-                    key: keys.contact,
-                  ),
-                ]),
+                onPressed: () => _openMenu(
+                  context,
+                  [
+                    _NavItem(
+                      id: SiteSectionId.home,
+                      icon: Icons.home_outlined,
+                      label: home,
+                      key: keys.home,
+                    ),
+                    _NavItem(
+                      id: SiteSectionId.about,
+                      icon: Icons.info_outline,
+                      label: about,
+                      key: keys.about,
+                    ),
+                    _NavItem(
+                      id: SiteSectionId.donate,
+                      icon: Icons.volunteer_activism_outlined,
+                      label: donate,
+                      key: keys.donate,
+                    ),
+                    _NavItem(
+                      id: SiteSectionId.photos,
+                      icon: Icons.photo_library_outlined,
+                      label: photos,
+                      key: keys.photos,
+                    ),
+                    _NavItem(
+                      id: SiteSectionId.contact,
+                      icon: Icons.contact_mail_outlined,
+                      label: contact,
+                      key: keys.contact,
+                    ),
+                  ],
+                  competitionLabel: competition,
+                ),
               ),
               const SizedBox(width: 4),
             ]
@@ -173,6 +184,33 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
                 onTap: () => onNavigate(keys.contact),
               ),
               const SizedBox(width: 12),
+              if (onCompetitionTap != null) ...[
+                OutlinedButton.icon(
+                  onPressed: onCompetitionTap,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Brand.green,
+                    side: const BorderSide(color: Brand.green),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.wb_twilight_rounded,
+                    size: 17,
+                    color: Brand.green,
+                  ),
+                  label: Text(
+                    competition,
+                    style: (tt.labelLarge ?? tt.titleSmall ?? const TextStyle())
+                        .copyWith(
+                      color: Brand.green,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               FilledButton.icon(
                 onPressed: () => onNavigate(keys.donate),
                 icon: const Icon(Icons.favorite_rounded, size: 18, color: Brand.green),
@@ -189,7 +227,12 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  void _openMenu(BuildContext context, List<_NavItem> items) {
+  void _openMenu(
+    BuildContext context,
+    List<_NavItem> items, {
+    required String competitionLabel,
+  }) {
+    final hasCompetition = onCompetitionTap != null;
     showModalBottomSheet(
       context: context,
       useSafeArea: true,
@@ -203,8 +246,36 @@ class SiteAppBar extends StatelessWidget implements PreferredSizeWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
           separatorBuilder: (_, __) => const Divider(height: 1),
-          itemCount: items.length,
+          itemCount: items.length + (hasCompetition ? 1 : 0),
           itemBuilder: (_, i) {
+            if (hasCompetition && i == items.length) {
+              return ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                tileColor: Brand.altBg,
+                leading: const Icon(
+                  Icons.wb_twilight_rounded,
+                  color: Brand.green,
+                ),
+                title: Text(
+                  competitionLabel,
+                  style: const TextStyle(
+                    color: Brand.green,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                trailing: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Brand.green,
+                  size: 18,
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onCompetitionTap!();
+                },
+              );
+            }
             final it = items[i];
             final isActive = it.id == activeSection;
             return ListTile(
@@ -265,7 +336,7 @@ class _DesktopNavLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,

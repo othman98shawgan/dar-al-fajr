@@ -13,12 +13,14 @@ class SiteFooter extends StatelessWidget {
   final AppLocale locale;
   final SiteNavKeys keys;
   final void Function(GlobalKey key) onNavigate;
+  final VoidCallback? onCompetitionTap;
 
   const SiteFooter({
     super.key,
     required this.locale,
     required this.keys,
     required this.onNavigate,
+    this.onCompetitionTap,
   });
 
   @override
@@ -143,6 +145,11 @@ class SiteFooter extends StatelessWidget {
                         label: t(NavContent.contact, locale),
                         onTap: () => onNavigate(keys.contact),
                       ),
+                      if (onCompetitionTap != null)
+                        _FooterNavLink(
+                          label: t(NavContent.fajrCompetition, locale),
+                          onTap: onCompetitionTap!,
+                        ),
                     ],
                   ),
                   Wrap(

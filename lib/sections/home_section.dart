@@ -8,12 +8,14 @@ class HomeSection extends StatelessWidget {
   final AppLocale locale;
   final VoidCallback? onDonateTap;
   final VoidCallback? onAboutTap;
+  final VoidCallback? onCompetitionTap;
 
   const HomeSection({
     super.key,
     required this.locale,
     this.onDonateTap,
     this.onAboutTap,
+    this.onCompetitionTap,
   });
 
   Text _arabicWithMark(String text, TextStyle? baseStyle) {
@@ -252,6 +254,28 @@ class HomeSection extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onCompetitionTap != null)
+                    FilledButton.icon(
+                      onPressed: onCompetitionTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Brand.green,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 20 : 26,
+                          vertical: isMobile ? 14 : 18,
+                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        elevation: 2,
+                      ),
+                      icon: const Icon(Icons.wb_twilight_rounded, color: Brand.green, size: 20),
+                      label: Text(
+                        t(HomeContent.fajrCompetitionCta, locale),
+                        style: tt.titleMedium?.copyWith(
+                          color: Brand.green,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
                   if (onAboutTap != null)
                     OutlinedButton.icon(
                       onPressed: onAboutTap,

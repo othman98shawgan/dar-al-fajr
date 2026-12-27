@@ -6,6 +6,7 @@ import 'theme/brand.dart';
 import 'pages/landing_page.dart';
 import 'i18n/locale_scope.dart';
 import 'utils/prefetch.dart';
+import 'utils/site_routing.dart';
 
 Future<void> _prewarmCriticalImages() async {
   // Use your real asset paths
@@ -151,7 +152,23 @@ class DarAlFajrApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: base,
-      home: controller.isLoaded ? const LandingPage() : const SizedBox.shrink(),
+      onGenerateInitialRoutes: (_) => [
+        MaterialPageRoute<void>(builder: (_) => const _AppEntry()),
+      ],
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) => const _AppEntry(),
+      ),
     );
+  }
+}
+
+class _AppEntry extends StatelessWidget {
+  const _AppEntry();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = LocaleScope.of(context);
+    if (!controller.isLoaded) return const SizedBox.shrink();
+    return LandingPage(initialSection: initialSectionFromWeb());
   }
 }
